@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bone Fry Tank</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  /* Layout: one-screen instrument panel. Header bar, 5-display canvas, status line. */
+  :root {
+    --bg: #06121c;
+    --panel: #0b1b28;
+    --line: #1f3b50;
+    --fg: #cfe3ef;
+    --muted: #7fa9c4;
+    --accent: #ffb86b;
+    --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    color-scheme: dark;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 13px/1.4 var(--font-mono);
+    display: flex;
+    flex-direction: column;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 10px;
+    box-sizing: border-box;
+    gap: 8px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 20px;
+  }
+  h1 {
+    font: 700 18px/1.1 var(--font-display);
+    margin: 0;
+    letter-spacing: 0.01em;
+  }
+  h1 small {
+    font: 400 11px var(--font-mono);
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-left: 10px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+  .group { display: flex; gap: 0; }
+  button {
+    font: 600 12px var(--font-mono);
+    color: var(--fg);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .group button + button { border-left: 0; }
+  button:hover { border-color: var(--muted); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button[aria-pressed="true"] { color: var(--bg); background: var(--muted); border-color: var(--muted); }
+  kbd { color: var(--muted); font: inherit; font-weight: 400; margin-left: 4px; }
+  #tank {
+    flex: 1;
+    min-height: 260px;
+    width: 100%;
+    display: block;
+    touch-action: manipulation;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  #hud { color: var(--fg); min-width: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bone Fry Tank <small>Software mock-up v0.1 · 5 displays</small></h1>
+  <div class="controls">
+    <div class="group">
+      <button id="btn-add-fish" data-action="addFish">+ Fish<kbd>F</kbd></button>
+      <button id="btn-rm-fish" data-action="removeFish">−</button>
+    </div>
+    <div class="group">
+      <button id="btn-add-weed" data-action="addWeed">+ Weed<kbd>W</kbd></button>
+      <button id="btn-rm-weed" data-action="removeWeed">−</button>
+    </div>
+    <button id="btn-persp" data-action="perspective" data-toggle="perspective">Depth<kbd>P</kbd></button>
+    <button id="btn-debug" data-action="debug" data-toggle="debug">Debug<kbd>D</kbd></button>
+    <button id="btn-pause" data-action="pause" data-toggle="paused">Pause<kbd>Space</kbd></button>
+  </div>
+</header>
+<canvas id="tank" aria-label="Fish tank seen through five displays: top, left, front, right, back"></canvas>
+<footer>
+  <span id="hud">starting…</span>
+  <span>Click a display to tap its glass · Shift+click for a hard tap</span>
+</footer>
+<script src="src/sim.js"></script>
+<script src="src/render.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

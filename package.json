@@ -1,0 +1,10 @@
+{
+  "name": "fish-tank",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop idle fish tank on 5 displays - software mock-up",
+  "scripts": {
+    "test": "node test/sim.test.js"
+  },
+  "license": "UNLICENSED"
+}
