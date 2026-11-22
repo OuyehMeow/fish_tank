@@ -1,0 +1,20 @@
+# Method in the repo, data in DATA_ROOT (see AGENTS.md)
+data/
+datasets/
+cache/
+state/
+output/
+*.local.*
+.env
+node_modules/
+# art sources / exports live in DATA_ROOT/art
+*.psd
+*.psb
+*.aseprite
+*.ase
+*.vox
+*.png
+*.jpg
+*.tif
+*.mp4
+*.wav

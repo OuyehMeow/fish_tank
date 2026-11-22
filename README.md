@@ -29,6 +29,7 @@ npm test
 - `src/render.js`: projects sim polylines onto each glass face. `drawView()` draws one display and is the unit that maps to one physical screen later.
 - `src/main.js`: browser loop, input, controls.
 - `test/sim.test.js`: headless physics checks.
+- `docs/rendering-plan.md`: draft plan for ASCII and pixel-art render backends.
 
 ## Coordinate system
 
