@@ -31,10 +31,12 @@ All of the above are implemented in v0.1.
 - Repository: `ouyehmeow/fish_tank`
 - Working branch: `claude/intelligent-cerf-5ydlkc` (pushed, tracks origin)
 - No pull request has been opened.
-- Commits:
-  - `835a55a` Software mock-up v0.1: 5-view fish tank with line-skeleton fish
-  - (this commit) Add handoff document
-- Working tree is clean after this commit.
+- Commits (oldest first):
+  - `835a55a` Software mock-up v0.1: 5-view fish tank with line-skeleton fish (Claude session)
+  - `a950c47` Docs: draft rendering plan for ASCII and pixel-art backends; add .gitignore and AGENTS.md (pushed from another tool, author "Antigravity", 2026-11-22)
+  - `77608b3` Add handoff document (this session)
+  - merge commit joining the two lines above, then this handoff update
+- Working tree is clean after the final push.
 
 Files:
 
@@ -46,6 +48,9 @@ Files:
 - `package.json`: only a `test` script, no dependencies.
 - `README.md`: controls, coordinate table, physics summary, hardware notes.
 - `docs/HANDOFF.md`: this document.
+- `docs/rendering-plan.md`: draft (not implemented) plan for ASCII and pixel-art render backends. Proposes splitting `render.js` into `layout.js`, `scene.js` and `backends/*`, plus a DOM-free `raster.js`, with milestones and open decisions.
+- `AGENTS.md`: repo rule "method in the repo, data at local". Code, tests, docs and small config templates are committed; art exports, media, datasets, runtime state and secrets stay in a local `DATA_ROOT` (`--data-dir` flag, then `FISHTANK_DATA_DIR`, then `~/.config/fish-tank/config.json`).
+- `.gitignore`: excludes data and build outputs per `AGENTS.md`.
 
 Live preview (private artifact owned by the repo owner): https://claude.ai/artifact/T1YYnMUQee66pUe7DCA2ZH
 The preview is a copy of `index.html` with the doctype/head wrapper removed, plus the three `src/*.js` files. It is not updated automatically when the repo changes.
@@ -124,6 +129,7 @@ Browser check with Playwright (Chromium): no console errors at 1400x700 and 400x
 
 Software (phase 1 continued):
 
+0. Decide on `docs/rendering-plan.md` (ASCII vs. pixel art) and do its step R0 (render seam refactor, no visual change) before adding new visuals.
 1. Incremental game layer: currency, growth timers, offline progress, save/load (localStorage in browser, flash on hardware).
 2. Fish tiers 1-3 in `SPECIES`: bigger body, longer fins, different swim style.
 3. Feeding: tap or button drops food, fish forage.
@@ -140,6 +146,7 @@ Hardware (phase 2):
 ## 9. Open questions for the owner / 待确认问题
 
 - Is the 5th display "right", or something else?
+- Which art style from `docs/rendering-plan.md`: ASCII, pixel art, or keep vector lines?
 - Target physical tank size and screen panels?
 - What the idle loop should reward (time, taps, care actions)?
 - Target platform for the final firmware?
