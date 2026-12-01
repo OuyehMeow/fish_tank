@@ -14,7 +14,12 @@ node_modules/
 *.ase
 *.vox
 *.png
+*.bmp
+*.bin
 *.jpg
 *.tif
 *.mp4
 *.wav
+settings.*.json
+__pycache__/
+*.pyc

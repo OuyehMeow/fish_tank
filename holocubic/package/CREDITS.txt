@@ -1,0 +1,30 @@
+Cyber Fish Tank (HoloCubic Lua App) — Credits & Upstream Licenses
+
+Architecture and interaction design adapted from clocteck/holocubic-apps
+CyberAquarium (GPL-3.0-only):
+  https://github.com/clocteck/holocubic-apps/tree/main/CyberAquarium
+
+Upstream ASCII art & glyph attributions:
+1. Blue Dart (>)))'>) and Pink Tetra (>(')>) short printable fish strings,
+   and the domed jellyfish bell + swaying tentacles silhouette are adapted from
+   POWER-PILL/ASCII-Aquarium v2.39:
+   https://github.com/POWER-PILL/ASCII-Aquarium
+
+2. Plume fish (5-row ASCII sprite) is adapted from add_old_fish() in
+   Asciiquarium, Copyright (C) 2003 Kirk Baucom (with ASCII art by Joan Stark
+   and Claudio Matsuoka), GPL-2.0-or-later, redistributed here under GPL-3.0.
+   https://github.com/cmatsuoka/asciiquarium
+
+3. X-Tail fish 3-row layout and 5x7 pixel glyph bitmaps are adapted from
+   orange-sy/holocubic-s3-flash (GPL-3.0):
+   https://github.com/orange-sy/holocubic-s3-flash
+
+4. Realistic mode (Style 2) follows Aquarium_Espresso, Copyright (c) 2026
+   mochimochi-man (MIT License, see espresso/LICENSE.txt):
+   https://github.com/mochimochi-man/Aquarium_Espresso
+   When building via holocubic/tools/build_package.py, optional local source art
+   in DATA_ROOT/art/espresso/ (espresso-fish-atlas.png + espresso-scenes/bg2..7.png)
+   is resampled into keyed RGB565 swim/turn bitmaps; otherwise procedural planted
+   scenes and tropical fish sprites are generated cleanly at build time.
+
+See LICENSE for the full GNU General Public License v3.0 text.

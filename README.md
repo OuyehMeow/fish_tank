@@ -23,12 +23,47 @@ Tests (Node 18+):
 npm test
 ```
 
+## HoloCubic Lua App (`holocubic/`)
+
+A 1:1 HoloCubic-compatible Lua 5.3 / LVGL app package (adapted from `clocteck/holocubic-apps/CyberAquarium`) with two switchable styles at 30 FPS on 320×240:
+
+- **Style 1 — Neon Line/ASCII (`线条鱼缸`)**: 75% tilted/sloshing waterline with 20 s parked auto-leveling, 8 species (up to 10 small + 10 large: Blue Dart, Pink Tetra, Minnow, Tetra, Classic Large, X-Tail, Plume, and a 16-frame amber-to-ice-blue Jellyfish), 3 procedural line plants (`kelp`, `pennywort`, `feather`, 0–6 clumps), 0–2 articulated line crabs, and rising bubbles.
+- **Style 2 — Planted Aquarium Espresso (`写实水族箱`)**: 6 dark-water aquascapes (`bg2`–`bg7`), 6 fish groups (0–4 each) across 13 tropical species with 8 swim-wave + 2 turn poses and loose schooling, air stone bubble columns, caustic light ripples, and custom PNG background/fish upload via WebUI.
+- **Feeding**: timed, double-impulse IMU shake, I2S microphone clap/tap, or WebUI manual feed button (`POST /feed`).
+- **Fishing mini-game**: toggle by tilting backward >35° for >2.5 s (or via WebUI); short-press `Home` / gamepad `A` to cast & reel across 3 difficulty windows; caught fish fly to the counter and respawn from the edge after 15 s; hold `Home` or press gamepad `Select`/`Home` to exit.
+- **WebUI control panel**: served via HoloCubic `httpd` with dual-slot crash-safe JSON persistence (`settings.0.json` / `settings.1.json`).
+
+### Build & deploy to HoloCubic SD card
+
+Per `AGENTS.md`, binary fonts (`.bin`), sprites/backdrops (`.bmp`), and icons/previews (`.png`) are generated locally rather than committed to git:
+
+```bash
+# Build ready-to-copy 304-file package into output/holocubic/fish_tank/
+# (uses DATA_ROOT/art/espresso/ if present, otherwise clean procedural Style 2 assets)
+npm run build:holocubic
+npm run verify:holocubic
+
+# Or point explicitly to local Aquarium Espresso source PNGs:
+python3 holocubic/tools/build_package.py --espresso-src /path/to/espresso-art
+
+# Run Lua 5.3 tests
+lua5.3 holocubic/tests/test_aquarium.lua
+lua5.3 holocubic/tests/test_fishing.lua
+lua5.3 holocubic/tests/test_web.lua
+lua5.3 holocubic/tests/test_main_smoke.lua
+```
+
+Copy the built `output/holocubic/fish_tank/` folder to `/sd/apps/fish_tank/` on the HoloCubic SD card and rescan apps in Launcher.
+
 ## Code layout
 
-- `src/sim.js`: simulation core, no DOM. Tank, fish, seaweed, tap handling, face coordinate maps. Runs in browser and Node, deterministic per seed.
-- `src/render.js`: projects sim polylines onto each glass face. `drawView()` draws one display and is the unit that maps to one physical screen later.
-- `src/main.js`: browser loop, input, controls.
-- `test/sim.test.js`: headless physics checks.
+- `holocubic/package/`: HoloCubic Lua 5.3 app source (`app.info`, `main.lua`, `aquarium.lua`, `espresso.lua`, `plants.lua`, `fishing.lua`, `fishing_input.lua`, `microphone.lua`, `web.lua`, `control.html`, `espresso-ui.js`, `info.html`).
+- `holocubic/tools/`: `build_package.py` (procedural LVGL v8 fonts, jellyfish BMPs, Style 2 Espresso RGB565 BMPs/previews, `main.png`, `info.html` assembly) and `verify_package.py`.
+- `holocubic/tests/`: Lua 5.3 unit and dual-style end-to-end runtime smoke tests.
+- `src/sim.js`: v0.1 5-view browser mock-up simulation core (no DOM).
+- `src/render.js`: v0.1 5-view Canvas2D renderer.
+- `src/main.js`: v0.1 browser mock-up loop, input, controls.
+- `test/sim.test.js`: v0.1 headless physics checks (`npm test`).
 - `docs/rendering-plan.md`: draft plan for ASCII and pixel-art render backends.
 
 ## Coordinate system

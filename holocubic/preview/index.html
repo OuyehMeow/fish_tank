@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赛博鱼缸 · HoloCubic 320×240 本地预览</title>
+<style>
+  :root {
+    --bg: #07111a; --card: #0e1c28; --well: #08131d; --line: #1f394d;
+    --fg: #d9edf7; --muted: #82a8c2; --accent: #2abfde; --accent-fg: #04131c;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--fg); font: 13px/1.45 system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1020px; margin: 0 auto; display: grid; gap: 16px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  h1 { margin: 0; font-size: 18px; }
+  h2 { margin: 0; font-size: 14px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .mono { font-family: ui-monospace, "Courier New", monospace; font-variant-numeric: tabular-nums; }
+  .seg { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; }
+  .seg button.active { background: var(--accent); color: var(--accent-fg); }
+  .grid { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
+  .bezel { position: relative; background: #000; border: 2px solid var(--line); border-radius: 12px; padding: 8px; justify-self: center; }
+  canvas#screen { width: 480px; height: 360px; max-width: 100%; height: auto; display: block; image-rendering: pixelated; cursor: pointer; border-radius: 6px; }
+  .banner { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: #f59e0b; color: #000; font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 99px; }
+  .hidden { display: none !important; }
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  button.btn { background: var(--well); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-weight: 600; cursor: pointer; font-size: 12px; }
+  button.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button.btn:disabled { opacity: 0.4; cursor: default; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cards4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .cards3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .cards2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mini { background: var(--well); border: 1px solid var(--line); border-radius: 9px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .step { display: flex; align-items: center; gap: 6px; }
+  .step button { width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  .step button:disabled { opacity: 0.35; cursor: default; }
+  select { background: var(--well); color: var(--fg); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; font: inherit; }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>赛博鱼缸 · HoloCubic 320×240 本地预览</h1>
+      <div id="telemetry" class="muted mono">缸内 0 粒 · 已吃 0 粒 · 30 FPS</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div class="seg">
+        <button id="btnStyle1" class="active" type="button">线条鱼缸</button>
+        <button id="btnStyle2" type="button">写实水族箱</button>
+      </div>
+      <div class="seg">
+        <button id="btnWatch" class="active" type="button">观赏</button>
+        <button id="btnFish" type="button">钓鱼</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="bezel">
+        <canvas id="screen" width="320" height="240" title="点击投喂 / 钓鱼时点击抛竿或收竿"></canvas>
+        <div id="biteBanner" class="banner hidden">鱼咬饵了！快按收竿 (Space)</div>
+      </div>
+      <div class="actions">
+        <button id="btnFeed" class="btn primary" type="button">投喂 / 拍手</button>
+        <button id="btnShake" class="btn" type="button">摇晃设备</button>
+        <button id="btnRod" class="btn" type="button" disabled>抛竿 / 收竿</button>
+      </div>
+      <div class="row"><span class="muted" style="width:60px">左右倾斜</span><input id="pitchRange" type="range" min="-45" max="45" value="0"><span id="pitchVal" class="mono" style="width:36px;text-align:right">0°</span></div>
+      <div class="row"><span class="muted" style="width:60px">前后倾斜</span><input id="rollRange" type="range" min="-35" max="35" value="0"><span id="rollVal" class="mono" style="width:36px;text-align:right">0°</span></div>
+      <div class="row muted"><span>点击画面可投喂或抛竿/收竿，Space 快捷键</span><button id="btnLevel" class="btn" type="button" style="padding:3px 8px">回正</button></div>
+    </div>
+
+    <div style="display:grid;gap:12px">
+      <div id="panelLine" class="card">
+        <div class="row"><h2>线条鱼缸 · 鱼群与造景</h2><span id="lineCounts" class="muted mono"></span></div>
+        <div id="lineSpeciesGrid" class="cards4"></div>
+        <div id="plantGrid" class="cards3"></div>
+        <div class="cards2">
+          <label class="row"><span class="muted">气泡上限</span><select id="selBubbles"></select></label>
+          <label class="row"><span class="muted">线条螃蟹</span><select id="selCrabs"></select></label>
+        </div>
+      </div>
+
+      <div id="panelReef" class="card hidden">
+        <div class="row"><h2>写实水族箱 · 缸景与鱼群</h2><span id="reefTotal" class="muted mono"></span></div>
+        <div class="cards2">
+          <label class="row"><span class="muted">缸景</span><select id="selReefBg"><option value="2">苔石浅滩</option><option value="3">密植草坪</option><option value="4">岩石小径</option><option value="5" selected>林间束光</option><option value="6">沉木草岛</option><option value="7">暗砾孤石</option></select></label>
+          <label class="row"><span class="muted">密度</span><select id="selReefDensity"><option value="1">疏养</option><option value="2" selected>标准</option><option value="3">密养</option></select></label>
+          <label class="row"><span class="muted">气泡</span><select id="selReefAir"><option value="0">关闭</option><option value="1">单气柱</option><option value="2" selected>双气柱</option><option value="3">双气柱+鱼嘴</option></select></label>
+          <label class="row"><span class="muted">光影</span><select id="selReefLight"><option value="0">关闭</option><option value="1" selected>柔和</option><option value="2">明亮</option></select></label>
+        </div>
+        <div id="reefSlotsGrid" class="cards3"></div>
+      </div>
+
+      <div class="card">
+        <h2>投喂与钓鱼参数</h2>
+        <div class="cards3">
+          <label style="display:grid;gap:4px"><span class="muted">出粮量</span><select id="selPortion"><option value="1">少 3-5</option><option value="2" selected>中 4-6</option><option value="3">多 6-8</option></select></label>
+          <label style="display:grid;gap:4px"><span class="muted">饥饿度</span><select id="selHunger"><option value="1">低</option><option value="2" selected>中</option><option value="3">高</option></select></label>
+          <label style="display:grid;gap:4px"><span class="muted">钓鱼难度</span><select id="selDiff"><option value="3" selected>简单 1.5s</option><option value="2">中等 1.0s</option><option value="1">困难 0.56s</option></select></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  "use strict";
+  const W=320,H=240,LEFT=14,RIGHT=306,TOP=10,BOTTOM=224,WATERLINE=BOTTOM-(BOTTOM-TOP)*0.75,TAU=Math.PI*2;
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)), smooth=(v,t,r,dt)=>v+(t-v)*Math.min(r*dt,1), mix=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
+  const FISH_COLORS=["#FF9A51","#FFC36A","#FFE477","#C8E981","#89E98F","#6AE1AB","#62DBCF","#56D3EF","#69BBFF","#799CFF"];
+  const OPP={"<":">",">":"<","(":")",")":"(","/":"\\","\\":"/"};
+  const mirrorStr=s=>[...s].reverse().map(c=>OPP[c]||c).join("");
+  const mkSp=(frames,rowH=12,ex={})=>({right:frames,left:frames.map(f=>f.map(mirrorStr)),rowH,halfW:frames[0][0].length*4,halfH:6.5+(frames[0].length-1)*rowH/2,...ex});
+  const LINE_SPECIES={
+    blue_dart:mkSp([[">)))'>"]],12,{label:"蓝箭",group:"small",wave:true,color:"#0096FF"}),
+    pink_tetra:mkSp([[">(')>"]],12,{label:"粉灯",group:"small",wave:true,color:"#FF9EC8"}),
+    minnow:mkSp([["><-o>"],[">:-o>"]],12,{label:"小银鱼",group:"small"}),
+    tetra:mkSp([["><:o>"],[">.:o>"]],12,{label:"灯鱼",group:"small"}),
+    plume:mkSp([["      \\:.   ","\\;, ,;\\\\\\,  "," \\\\;;:::::o>"," //;;:::::/ ","/;'  '///'  "],["      \\:.   "," ;, ,;\\\\\\,  ",">\\\\;;:::::o>"," //;;:::::/ "," ;'  '///'  "]],6,{label:"羽纹鱼",group:"big",halfW:36,halfH:17,compact:true,color:"#62DBCF"}),
+    x_tail:mkSp([["/  /\\  ","X<((o)>","\\  \\/  "],["/  /\\  ","x<((o)>","\\  \\/  "]],9,{label:"叉尾鱼",group:"big",adv:9,halfW:31.5,halfH:18,color:"#FFB077",finColor:"#BE9AFB"}),
+    large:mkSp([["   /^^\\   ","><(::o )> ","   \\__/   "],["   /^^\\   ",">:(::o )> ","   \\__/   "]],12,{label:"经典大鱼",group:"big"}),
+    jelly:{label:"水母",group:"big",halfW:18,halfH:21,color:"#FFC16C"}
+  };
+  const PLANTS_DATA={
+    kelp:[["#497F67",0,0,-3,5,-7,9,-10,16,-9,21,-6,17,-5,11,-2,5],["#78B18D",-9,21,-8,15,-4,9],["#548E72",0,0,2,7,6,14,10,18,11,24,7,21,3,16,2,10],["#8CB78B",11,24,8,19,5,16],["#609F80",0,0,-1,9,0,15,2,21,2,26,0,32,-2,28,-2,23,0,18],["#9CC7A2",0,32,0,28,1,24]],
+    pennywort:[["#537D66",0,0,-3,6,-8,12,-9,17],["#6C987A",0,0,1,8,4,15,9,21],["#62967B",0,0,-1,7,0,16,-1,24,0,29],["#82B593",-9,15,-13,16,-14,18,-12,20,-8,21,-5,19,-5,17,-7,16,-9,15],["#A0C6A1",9,19,5,20,4,22,6,24,10,25,13,23,14,21,12,20,9,19],["#A9D2AC",0,26,-5,27,-7,29,-5,31,-1,32,3,32,6,30,6,28,3,27,0,26]],
+    feather:[["#4A8678",0,0,-1,7,-1,14,1,22,0,32],["#4D8B7B",-1,6,-5,7,-9,12,-12,14],["#579885",-1,8,4,9,8,13,11,16],["#64A891",-1,11,-5,13,-9,17,-10,20],["#72B69A",-1,13,4,14,8,19,10,21],["#71B39A",0,16,-5,18,-8,23],["#80C2A7",0,18,4,20,7,24,8,26],["#8CCAB0",1,21,-3,23,-6,27],["#92CEAD",1,23,4,25,6,29],["#A4D6B7",1,26,-2,28,-3,31],["#B6DEC5",1,28,2,30,2,32]]
+  };
+  const REEF_NAMES=["霓虹灯鱼","孔雀鱼","黑裙鱼","鼠鱼","大和沼虾","银燕子鱼","玻璃猫鱼","帆鳍摩利","潜水艇鱼","月光鱼","条纹鳉","小丑鳅","拉氏鳉"];
+  const REEF_SPECIES=[
+    {w:28,h:14,y:72,sp:23,body:"#b4d2e2",stripe:"#20baff",fin:"#ec3838",shape:"slim"},
+    {w:46,h:28,y:85,sp:18,body:"#88b0c4",stripe:"#ff762a",fin:"#ff602e",shape:"guppy"},
+    {w:38,h:24,y:122,sp:18,body:"#949ca2",stripe:"#262a2e",fin:"#34383e",shape:"deep"},
+    {w:40,h:24,y:196,sp:12,body:"#a89272",stripe:"#665640",fin:"#baa686",shape:"cory"},
+    {w:36,h:16,y:207,sp:7,body:"#a49a7c",stripe:"#82785c",fin:"#b8b094",shape:"shrimp"},
+    {w:40,h:22,y:45,sp:20,body:"#bcc4cc",stripe:"#7c8894",fin:"#d4dce2",shape:"hatchet"},
+    {w:44,h:20,y:122,sp:16,body:"#a8bccc",stripe:"#d6e4f0",fin:"#8ea4b6",shape:"slim"},
+    {w:52,h:32,y:102,sp:15,body:"#b2bac0",stripe:"#848e96",fin:"#9ca6ae",shape:"molly"},
+    {w:37,h:19,y:130,sp:13,body:"#baae54",stripe:"#484a22",fin:"#cec680",shape:"puffer"},
+    {w:38,h:24,y:104,sp:18,body:"#f67c18",stripe:"#ffa62a",fin:"#e85c12",shape:"platy"},
+    {w:44,h:19,y:57,sp:21,body:"#c06e4a",stripe:"#e49a5c",fin:"#d0866c",shape:"slim"},
+    {w:48,h:25,y:180,sp:14,body:"#f6ba1a",stripe:"#1a1816",fin:"#f28a18",shape:"loach"},
+    {w:36,h:20,y:115,sp:19,body:"#56a2ca",stripe:"#e2482e",fin:"#309ae4",shape:"guppy"}
+  ];
+  const REEF_PRESETS=[[2,1,1,1,1,1],[4,2,2,1,2,1],[4,4,4,3,3,2]];
+  const REEF_SLOT_LABELS=["霓虹灯鱼群","同游鱼群","主鱼群","伴游鱼群","中层鱼群","底层鱼群"];
+  const backdrops={};
+  for(let id=2;id<=7;id++){
+    const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+    g.fillStyle="#000";g.fillRect(0,0,W,H);
+    const baseH={2:204,3:206,4:202,5:206,6:210,7:212}[id], grd=g.createLinearGradient(0,baseH,0,H);
+    grd.addColorStop(0,{2:"#928462",3:"#a2926c",4:"#b2a280",5:"#9c8e6c",6:"#c4baa0",7:"#3a3834"}[id]);grd.addColorStop(1,"#2a261e");
+    g.fillStyle=grd;g.fillRect(0,baseH,W,H-baseH);
+    const rock=(cx,cy,rx,ry,m=true)=>{g.fillStyle="#3e423a";g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,TAU);g.fill();if(m){g.fillStyle="#48862e";g.beginPath();g.ellipse(cx,cy-ry*0.45,rx*0.85,ry*0.45,0,Math.PI,TAU);g.fill();}};
+    const stem=(x,t,b)=>{g.strokeStyle="#2e762c";g.lineWidth=2;g.beginPath();g.moveTo(x,b);g.lineTo(x,t);g.stroke();g.fillStyle="#4c9e38";for(let y=b-5;y>t;y-=6){g.beginPath();g.ellipse(x-4,y,4,2,-0.3,0,TAU);g.fill();g.beginPath();g.ellipse(x+4,y,4,2,0.3,0,TAU);g.fill();}};
+    if(id===2){rock(72,186,36,26);rock(34,198,22,16);rock(114,206,20,12);stem(52,150,196);stem(76,144,194);}
+    else if(id===3){for(let x=26;x<298;x+=18)stem(x,166+(x%19),214);rock(76,204,22,15);rock(244,198,28,18);}
+    else if(id===4){rock(56,196,28,18);rock(148,190,32,22);rock(252,202,26,15);stem(140,140,190);stem(158,148,190);}
+    else if(id===5){rock(70,204,22,14,false);rock(226,184,32,28);rock(266,202,22,16);stem(240,136,196);stem(258,144,196);}
+    else if(id===6){rock(68,184,36,30);g.strokeStyle="#604426";g.lineWidth=7;g.lineCap="round";g.beginPath();g.moveTo(294,212);g.quadraticCurveTo(246,150,186,136);g.stroke();stem(56,152,204);stem(82,158,204);}
+    else{rock(214,198,26,20);g.strokeStyle="#5c7e34";g.lineWidth=2;g.beginPath();g.moveTo(236,202);g.quadraticCurveTo(232,154,194,126);g.stroke();}
+    backdrops[id]=c;
+  }
+
+  const cfg={style:1,fishing:0,difficulty:3,blue_dart:1,pink_tetra:1,minnow:0,tetra:0,plume:1,x_tail:1,large:0,jelly:1,kelp:1,pennywort:1,feather:1,bubbles:6,crabs:1,portion:2,hunger:2,reef_bg:5,reef_density:2,reef_air:2,reef_light:1,reef_slots:[0,1,9,2,3,11]};
+  const state={time:0,pitch:0,roll:0,flowX:0,flowY:0,wave:0,slosh:0,kickX:0,kickY:0,fish:[],plants:[],bubbles:[],food:[],eaten:0,fedAt:-10,nextBubble:0,bubbleTurn:0,nextBite:0,rod:{phase:"idle",count:0,x:117,y:15,rodLen:160,lineLen:110,swing:0,swingSpd:0,fish:null,started:0,bitten:0,deadline:0,side:1,airX:0,airY:0,scale:1,splashAt:null}};
+  const PORTIONS=[[3,5],[4,6],[6,8]], APPETITES=[{pursuit:1,pause:1},{pursuit:1.32,pause:0.68},{pursuit:1.7,pause:0.45}], DIFFS=[{win:0.56,wait:1.8},{win:1.0,wait:1.35},{win:1.5,wait:1.0}];
+  const surface=x=>{const f=(x-LEFT)/(RIGHT-LEFT);if(cfg.style===2)return(cfg.fishing?58:17)-(f*2-1)*state.flowX*11+Math.sin(f*TAU-state.time*2.8)*1.5;const t=state.flowX*40,l=Math.max(WATERLINE,Math.abs(t)+7),e=2*Math.min(f,1-f),m=clamp(state.wave+state.slosh,-22,22);return l-(f*2-1)*t+Math.sin(f*TAU*2-state.time*2.8)*1.5+Math.sin(f*TAU+state.time*4.8)*m*e;};
+
+  function rebuildStock(){
+    state.fish=[];state.bubbles=[];state.rod.phase="idle";state.rod.fish=null;
+    if(cfg.style===1){
+      let idx=0;
+      for(const[id,sp]of Object.entries(LINE_SPECIES))for(let n=0;n<cfg[id];n++){
+        idx++;const x=LEFT+sp.halfW+((idx*73)%(RIGHT-LEFT-2*sp.halfW)),y=WATERLINE+sp.halfH+16+((idx*41)%82),dir=idx%2?1:-1,speed=(14+(idx*7)%10)*(id==="jelly"?0.56:1);
+        state.fish.push({id,sp,x,y,depth:y,homeDepth:y,dir,facing:dir,vx:speed*dir,vy:0,speed,cruise:speed,phase:Math.random()*TAU,nextCourse:state.time+2+Math.random()*3,spark:0,sparkX:0,sparkY:0,nextBite:0,color:sp.color||FISH_COLORS[idx%FISH_COLORS.length]});
+      }
+      state.plants=[];const total=cfg.kelp+cfg.pennywort+cfg.feather,h={pennywort:21,kelp:29,feather:40};
+      if(total>0)for(let lvl=1;lvl<=Math.max(cfg.kelp,cfg.pennywort,cfg.feather);lvl++)for(const k of["pennywort","kelp","feather"])if(cfg[k]>=lvl){const i=state.plants.length+1;state.plants.push({kind:k,x:LEFT+(i-0.5)*(RIGHT-LEFT)/total,height:h[k]+(i*7)%5});}
+    }else{
+      const counts=REEF_PRESETS[cfg.reef_density-1];
+      for(let g=0;g<6;g++){const breed=g===0?0:cfg.reef_slots[g],sp=REEF_SPECIES[breed];for(let m=0;m<counts[g];m++){
+        const dir=g%2===0?1:-1,x=clamp(35+((g*71+m*29)%250),LEFT+sp.w/2,RIGHT-sp.w/2),y=sp.y+(Math.random()-0.5)*22;
+        state.fish.push({id:`${g}:${m}`,breed,group:g,sp:{halfW:sp.w/2,halfH:sp.h/2,...sp},x,y,depth:y,homeDepth:y,dir,facing:dir,vx:dir*sp.sp,vy:0,speed:sp.sp,cruise:sp.sp,phase:Math.random()*TAU,swimPhase:Math.random()*TAU,turnStep:3*dir,nextCourse:state.time+2+Math.random()*4,spark:0,nextBite:0});
+      }}
+    }
+  }
+  const feed=()=>{if(cfg.fishing||state.time-state.fedAt<0.8)return;const[lo,hi]=PORTIONS[cfg.portion-1],cnt=lo+Math.floor(Math.random()*(hi-lo+1)),left=LEFT+10+Math.random()*(RIGHT-LEFT-70);state.fedAt=state.time;for(let i=0;i<cnt;i++){const x=left+Math.random()*50,r=2+(i%3);state.food.push({x,y:Math.max(r+2,surface(x)-10),r,age:0,speed:12+Math.random()*13,phase:i*1.78,vx:(Math.random()-0.5)*14,vy:16});}};
+  const shake=()=>{state.slosh=20;state.kickX=(Math.random()<0.5?-1:1)*110;state.kickY=-45;if(!cfg.fishing)feed();};
+  const restTip=len=>[-5+122*len/160,48-39*len/160];
+  const rodTug=now=>{const r=state.rod;if(r.phase!=="hooked")return 0;const t=now-r.bitten;return t>=0&&t<0.2?7*Math.sin(Math.PI*t/0.2):t>=0.23&&t<0.47?5*Math.sin(Math.PI*(t-0.23)/0.24):0;};
+  const rodTip=now=>{const r=state.rod,[rx,ry]=restTip(r.rodLen);if(r.phase==="idle")return[rx,ry,5];const y=clamp(surface(-5+r.rodLen)-14,8,47),x=-5+Math.sqrt(r.rodLen*r.rodLen-(48-y)*(48-y)),age=Math.max(0,now-r.started);if(r.phase==="cast"){const p=clamp(age/0.65,0,1),fl=Math.sin(Math.PI*p);return[mix(rx,x,ease(p)),mix(ry,y,ease(p))+6*fl,7+7*fl];}if(r.phase==="lift"||r.phase==="retrieve"){const p=ease(clamp(age/0.38,0,1));return[mix(r.tx0,rx,p),mix(r.ty0,ry,p),5+7*Math.sin(Math.PI*p)];}return[x,y+0.6*rodTug(now),7];};
+  const pressRod=()=>{if(!cfg.fishing)return;const r=state.rod,now=state.time;if(r.phase==="idle"){r.rodLen=135+Math.random()*45;r.lineLen=78+Math.random()*72;r.phase="cast";r.started=now;r.fish=null;}else if(r.phase==="hooked"&&r.fish&&now<=r.deadline){[r.tx0,r.ty0]=rodTip(now);r.fromX=r.fish.x;r.fromY=r.fish.y;r.airX=r.fromX;r.airY=r.fromY;r.exitY=surface(r.x);r.peakY=Math.max(22,r.exitY-22);r.scale=1;r.splashAt=null;r.phase="lift";r.started=now;state.fish=state.fish.filter(f=>f!==r.fish);}else if(r.phase!=="lift"&&r.phase!=="retrieve"){[r.tx0,r.ty0]=rodTip(now);r.fromX=r.x;r.fromY=r.y;r.fish=null;r.phase="retrieve";r.started=now;}};
+
+  function step(dt){
+    state.time+=dt;const now=state.time;
+    const tx=-clamp((Math.abs(state.pitch)-2)*1.3/34,0,1)*Math.sign(state.pitch),ty=-clamp((Math.abs(state.roll)-2)/30,0,1)*Math.sign(state.roll),df=tx-state.flowX;
+    state.flowX=smooth(state.flowX,tx,5,dt);state.flowY=smooth(state.flowY,ty,4,dt);state.wave=smooth(state.wave,7*state.flowY+12*df,4,dt);state.slosh=smooth(state.slosh,0,0.95,dt);
+    for(let i=state.food.length-1;i>=0;i--){const p=state.food[i];p.age+=dt;p.vx=smooth(p.vx,state.flowX*40+state.kickX+Math.sin(now*3+p.phase)*5,6,dt);p.vy=smooth(p.vy,p.speed+state.flowY*18+state.kickY,6,dt);p.x=clamp(p.x+p.vx*dt,LEFT+5,RIGHT-5);p.y=clamp(p.y+p.vy*dt,surface(p.x)+p.r+2,BOTTOM-5);if(p.age>34)state.food.splice(i,1);}
+    state.kickX=smooth(state.kickX,0,3,dt);state.kickY=smooth(state.kickY,0,3,dt);
+    const r=state.rod;
+    if(cfg.fishing){
+      const ts=clamp(0.34*state.flowX+0.0034*state.kickX,-0.62,0.62);r.swingSpd+=((ts-r.swing)*68-8*r.swingSpd)*dt;r.swing+=r.swingSpd*dt;
+      const[tipX,tipY]=rodTip(now),sdx=Math.sin(r.swing),sdy=Math.cos(r.swing),tier=DIFFS[cfg.difficulty-1];
+      if(r.phase==="idle"){r.x=tipX+6*sdx;r.y=tipY+6*sdy;}
+      else if(r.phase==="cast"){const t=clamp((now-r.started)/0.68,0,1),l=mix(6,r.lineLen,ease(t));r.x=tipX+9*Math.sin(Math.PI*t)+sdx*l;r.y=tipY+sdy*l;if(t>=1){r.phase="wait";r.visit=now+0.6+tier.wait*0.7;}}
+      else if(["wait","hooked","empty"].includes(r.phase)){const tug=rodTug(now);r.x=tipX+sdx*r.lineLen-r.side*tug*0.42;r.y=tipY+sdy*r.lineLen+tug;if(r.phase==="hooked"&&now>r.deadline)r.phase="empty";if(r.phase==="wait"&&!r.fish&&now>=r.visit&&state.fish.length){r.fish=state.fish[Math.floor(Math.random()*state.fish.length)];r.side=r.fish.x<r.x?1:-1;}}
+      else if(r.phase==="retrieve"){const t=clamp((now-r.started)/0.38,0,1);r.x=mix(r.fromX,tipX+6*sdx,ease(t));r.y=mix(r.fromY,tipY+6*sdy,ease(t));if(t>=1)r.phase="idle";}
+      else if(r.phase==="lift"){const t=now-r.started;if(t<0.48){const u=1-Math.pow(1-clamp(t/0.48,0,1),2);r.airX=mix(r.fromX,r.fromX-13,u);r.airY=mix(r.fromY,r.peakY,u);}else{const u=clamp((t-0.48)/0.57,0,1);r.airX=mix(r.fromX-13,292,ease(u));r.airY=mix(r.peakY,10,ease(u))-5*Math.sin(Math.PI*u);r.scale=mix(1,0.14,ease(u));if(u>=1){r.count++;const rs=r.fish;setTimeout(()=>{if(!rs)return;const sd=Math.random()<0.5?1:-1;rs.x=sd>0?-rs.sp.halfW:W+rs.sp.halfW;rs.dir=sd;rs.facing=sd;state.fish.push(rs);},6000);r.phase="idle";r.fish=null;}}if(!r.splashAt&&r.airY<=r.exitY)r.splashAt=now;}
+    }
+    const app=APPETITES[cfg.hunger-1];
+    for(const f of state.fish){f.target=null;if(now>=f.nextCourse){f.nextCourse=now+2+Math.random()*4;f.speed=f.cruise*(0.82+Math.random()*0.45);f.depth=f.homeDepth+(Math.random()-0.5)*26;f.dir=Math.random()<0.5?-1:1;}if(cfg.style===2&&(f.breed===0||f.breed===6)){const txS=160+Math.sin(now*0.19+f.group*1.3)*95+Math.sin(f.phase)*28;if(Math.abs(f.x-txS)>12)f.dir=f.x<txS?1:-1;f.depth=f.homeDepth+Math.sin(now*0.4+f.group)*9;}if(f.x<=LEFT+f.sp.halfW+1)f.dir=1;else if(f.x>=RIGHT-f.sp.halfW-1)f.dir=-1;}
+    for(const p of state.food){let best=null,bd=Infinity;for(const f of state.fish){if(f.target||now<f.nextBite)continue;const d=(p.x-f.x)**2+(p.y-f.y)**2;if(d<bd){bd=d;best=f;}}if(best)best.target=p;}
+    if(cfg.fishing&&r.phase==="wait"&&r.fish)r.fish.target=r;
+    for(const f of state.fish){
+      let vx=f.speed*(f.dir+state.flowX*0.68),vy=(f.depth+Math.sin(now*0.85+f.phase)*10-f.y)*1.15+state.flowY*40;
+      const nose=f.id==="jelly"?0:f.sp.halfW-3;
+      if(f.target){const sd=f.target.x>=f.x?1:-1,ax=clamp(f.target.x-sd*nose,LEFT+f.sp.halfW,RIGHT-f.sp.halfW);vx=app.pursuit*clamp((ax-f.x)*3.2,-62,62);vy=app.pursuit*clamp((f.target.y-f.y)*2.9,-52,52);f.facing=sd;}
+      else if(Math.abs(f.vx)>2)f.facing=f.vx>0?1:-1;
+      f.vx=smooth(f.vx,vx,5.5,dt);f.vy=smooth(f.vy,vy,4,dt);f.x=clamp(f.x+f.vx*dt,LEFT+f.sp.halfW,RIGHT-f.sp.halfW);
+      const minY=Math.max(surface(f.x-f.sp.halfW),surface(f.x),surface(f.x+f.sp.halfW))+f.sp.halfH+4;f.y=clamp(f.y+f.vy*dt,minY,BOTTOM-f.sp.halfH-2);
+      if(cfg.style===2){f.swimPhase=(f.swimPhase+dt*(4.8+Math.min(Math.abs(f.vx),70)*0.055))%TAU;f.turnStep+=clamp(3*f.facing-f.turnStep,-1,1);}
+      const mx=f.x+f.facing*nose;
+      if(!cfg.fishing&&now>=f.nextBite&&now>=state.nextBite){const idx=state.food.findIndex(p=>Math.abs(p.x-mx)<=7+p.r&&Math.abs(p.y-f.y)<=7+p.r);if(idx>=0){const p=state.food[idx];f.spark=now+0.32;f.sparkX=p.x;f.sparkY=p.y;f.nextBite=now+app.pause*1.1;state.nextBite=now+0.4*app.pause;state.eaten++;state.food.splice(idx,1);}}
+      if(cfg.fishing&&r.phase==="wait"&&r.fish===f&&Math.hypot(mx-r.x,f.y-r.y)<=10){r.phase="hooked";r.bitten=now;r.side=f.facing;r.deadline=now+DIFFS[cfg.difficulty-1].win;}
+    }
+    for(let i=state.bubbles.length-1;i>=0;i--){const b=state.bubbles[i];b.y-=b.speed*dt;b.x=clamp(b.x+(Math.sin(now*2.5+b.phase)*6-state.flowX*15-state.kickX*0.35)*dt,LEFT+b.r,RIGHT-b.r);if(b.y-b.r<=surface(b.x))state.bubbles.splice(i,1);}
+    const maxB=cfg.style===2?cfg.reef_air*8:cfg.bubbles;
+    if(maxB>0&&state.bubbles.length<maxB&&now>=state.nextBubble){
+      state.nextBubble=now+(cfg.style===2?0.25:4.2/maxB);let bx,by;
+      if(cfg.style===2){const s=Math.floor(Math.random()*(cfg.reef_air===3?3:cfg.reef_air));if(s===0){bx=RIGHT-36+(Math.random()-0.5)*6;by=BOTTOM-3;}else if(s===1){bx=LEFT+37+(Math.random()-0.5)*6;by=BOTTOM-3;}else if(state.fish.length){const f=state.fish[Math.floor(Math.random()*state.fish.length)];bx=f.x;by=f.y;}}
+      else{state.bubbleTurn++;if(state.fish.length&&(!state.plants.length||state.bubbleTurn%2)){const f=state.fish[Math.floor(Math.random()*state.fish.length)];bx=f.x+f.facing*(f.id==="jelly"?0:f.sp.halfW-2);by=f.y;}else if(state.plants.length){const idx=Math.floor(Math.random()*state.plants.length);bx=state.plants[idx].x;by=BOTTOM-2-state.plants[idx].height;}}
+      if(bx!==undefined&&by>surface(bx)+5)state.bubbles.push({x:bx,y:by,r:1+Math.floor(Math.random()*3),phase:Math.random()*TAU,speed:22+Math.random()*14});
+    }
+  }
+
+  const canvas=document.getElementById("screen"),ctx=canvas.getContext("2d");
+  function drawJelly(x,y,ph,sc=1){
+    ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);const b=(1-Math.cos(ph))/2,rad=14-2.8*b,rim=-5-1.3*b,cr=-17+b;
+    const g=ctx.createLinearGradient(0,cr,0,20);g.addColorStop(0,"#FFA042");g.addColorStop(0.4,"#FFD896");g.addColorStop(0.65,"#C9B9E0");g.addColorStop(1,"#DDFAFF");
+    ctx.strokeStyle=g;ctx.lineCap="round";
+    for(const[o,l,sw,of]of[[-0.82,19,3.4,0.4],[0.82,21,3.2,2.0],[-0.25,23,2.5,1.4],[0.24,25,2.8,3.8]]){ctx.lineWidth=Math.abs(o)>0.5?1:1.25;ctx.beginPath();for(let j=0;j<=16;j++){const t=j/16,px=rad*o*(1-0.18*t)+sw*Math.sin(Math.PI*t/2)*Math.sin(8*t-ph+of)+2.1*t*Math.sin(ph-t*2),py=rim+l*t+1.1*t*Math.cos(ph+of);j?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();}
+    ctx.lineWidth=1.3;ctx.beginPath();for(let i=0;i<=24;i++){const a=i*Math.PI/24,px=rad*Math.cos(a),py=rim-(rim-cr)*Math.pow(Math.sin(a),0.82);i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();
+    ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<=24;i++){const px=-rad+2*rad*i/24,py=rim+1.5*Math.abs(Math.sin(i*Math.PI/6));i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();ctx.restore();
+  }
+  function drawReefFish(f,x,y,sc=1){
+    const sp=f.sp,ts=Math.abs(f.turnStep)<=1?0.28:Math.abs(f.turnStep)===2?0.62:1,fl=f.turnStep>=0?1:-1,wag=Math.sin(f.swimPhase)*2.2;
+    ctx.save();ctx.translate(x,y);ctx.scale(fl*ts*sc,sc);const hw=sp.w/2,hh=sp.h/2;
+    if(sp.shape==="shrimp"){ctx.fillStyle=sp.body;ctx.beginPath();ctx.moveTo(-hw*0.85,2);ctx.quadraticCurveTo(0,-hh*0.7,hw*0.85,0);ctx.lineTo(0,hh*0.45);ctx.closePath();ctx.fill();}
+    else{ctx.fillStyle=sp.fin;ctx.beginPath();ctx.moveTo(-hw*0.35,0);ctx.lineTo(-hw*0.95,-hh*0.72+wag);ctx.lineTo(-hw*0.72,wag*0.5);ctx.lineTo(-hw*0.95,hh*0.72+wag);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(-hw*0.15,-hh*0.35);ctx.lineTo(hw*0.08,-hh*(sp.shape==="molly"?0.98:0.78));ctx.lineTo(hw*0.38,-hh*0.35);ctx.closePath();ctx.fill();
+      ctx.fillStyle=sp.body;ctx.beginPath();ctx.ellipse(hw*0.12,0,hw*0.74,hh*(sp.shape==="deep"?0.66:0.52),0,0,TAU);ctx.fill();
+      ctx.strokeStyle=sp.stripe;ctx.lineWidth=sp.shape==="loach"?3:2;
+      if(sp.shape==="loach"||sp.shape==="deep"){for(const bx of[-hw*0.12,hw*0.18,hw*0.44]){ctx.beginPath();ctx.moveTo(bx,-hh*0.45);ctx.lineTo(bx,hh*0.45);ctx.stroke();}}
+      else{ctx.beginPath();ctx.moveTo(-hw*0.35,-1);ctx.lineTo(hw*0.62,-1);ctx.stroke();}
+      ctx.fillStyle="#f4f8ff";ctx.beginPath();ctx.arc(hw*0.56,-hh*0.12,Math.max(1.5,hh*0.16),0,TAU);ctx.fill();ctx.fillStyle="#111";ctx.beginPath();ctx.arc(hw*0.58,-hh*0.12,Math.max(0.8,hh*0.08),0,TAU);ctx.fill();}
+    ctx.restore();
+  }
+  function drawLineFish(f,x,y,now,sc=1){
+    if(f.id==="jelly"){drawJelly(x,y,now*2.7+f.phase,sc);return;}
+    const sp=f.sp,rt=f.facing>0,list=rt?sp.right:sp.left;ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.textBaseline="top";
+    if(sp.wave){ctx.font='700 12px "Courier New",monospace';ctx.fillStyle=f.color;const b=list[0][0];for(let i=0;i<b.length;i++)ctx.fillText(b[i],-sp.halfW+i*8,-sp.halfH+Math.sin(now*5.6+f.phase+i*0.85)*1.5);}
+    else if(sp.finColor){ctx.font='700 11px "Courier New",monospace';const st=Math.sin(now*5.4+f.phase),fr=list[st>0.15?1:0];fr.forEach((rs,ri)=>{for(let c=0;c<rs.length;c++){const ch=rs[c];if(ch===" ")continue;const tc=rt?c:rs.length-1-c,dy=tc===0?st*3:tc===1?st*1.1:0;let col=(ri!==1||tc===0)?sp.finColor:f.color,gl=ch;if(ch==="o"){col="#EAFAFF";if(f.spark>now)gl="O";}ctx.fillStyle=col;ctx.fillText(gl,-sp.halfW+c*sp.adv,-14.5+ri*sp.rowH+dy);}});}
+    else{ctx.font=sp.compact?'700 9px "Courier New",monospace':'700 12px "Courier New",monospace';ctx.fillStyle=f.color;list[Math.floor(now*5+f.phase)%list.length].forEach((rs,ri)=>ctx.fillText(rs,-sp.halfW,-sp.halfH+ri*sp.rowH));}
+    ctx.restore();
+  }
+  function drawRod(now){
+    const r=state.rod,[tx,ty,bend]=rodTip(now);
+    if(cfg.style===2){ctx.strokeStyle="rgba(139,203,205,0.5)";ctx.lineWidth=1;ctx.beginPath();for(let sx=0;sx<=W;sx+=16){const y=surface(sx);sx?ctx.lineTo(sx,y):ctx.moveTo(sx,y);}ctx.stroke();}
+    const pole=t=>[mix(-5,tx,t),mix(48,ty,t)-4*bend*t*(1-t)];let[px,py]=pole(0);
+    for(let i=1;i<=9;i++){const[sx,sy]=pole(i/9);ctx.strokeStyle=i<=1?"#B38052":i<=4?"#C5A074":"#E7D4AF";ctx.lineWidth=i===1?4:i<=4?2:1;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(sx,sy);ctx.stroke();[px,py]=[sx,sy];}
+    let lx=r.x,ly=r.y;if(r.phase==="lift"){const a=now-r.started;if(a<0.48){lx=r.airX;ly=r.airY;}else{const u=ease(clamp((a-0.48)/0.22,0,1));lx=mix(r.fromX-13,tx,u);ly=mix(r.peakY,ty+5,u);}}
+    ctx.strokeStyle="rgba(185,219,221,0.82)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(lx,ly);ctx.stroke();
+    if(["idle","cast","wait","hooked","retrieve"].includes(r.phase)){const rad=5-Math.floor(rodTug(now)/3.5);ctx.fillStyle="#D79450";ctx.beginPath();ctx.arc(lx,ly,rad,0,TAU);ctx.fill();}
+    ctx.fillStyle="#DCF2ED";ctx.font='700 13px "Courier New",monospace';ctx.textBaseline="top";const cnt=String(r.count);ctx.fillText("🐟 "+cnt,306-cnt.length*8-20,4);
+  }
+  function render(){
+    const now=state.time;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+    if(cfg.style===2){
+      ctx.drawImage(backdrops[cfg.reef_bg],0,0);
+      if(cfg.reef_light>0)for(let i=1;i<=11;i++){const x=(i*73+Math.sin(now*0.53+i)*9)%W,y=154+(i*31)%75+Math.sin(now*0.74+i)*2;ctx.strokeStyle=`rgba(249,237,209,${((12+7*Math.sin(now*0.9+i))*cfg.reef_light)/255})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+8+(i%9),y-1);ctx.stroke();}
+      for(const b of state.bubbles){ctx.strokeStyle="rgba(181,222,225,0.6)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.stroke();}
+      for(const f of state.fish)drawReefFish(f,f.x,f.y);
+      if(state.rod.phase==="lift"&&state.rod.fish)drawReefFish(state.rod.fish,state.rod.airX,state.rod.airY,state.rod.scale);
+      for(const p of state.food){ctx.fillStyle="#8B4F2B";ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill();}
+      if(cfg.fishing)drawRod(now);
+    }else{
+      const gl=["---","---","--~","~~~","~--","---"],gr=Math.floor((RIGHT-LEFT)/24),st=(LEFT+RIGHT-gr*24)/2;
+      ctx.font='700 12px "Courier New",monospace';ctx.textBaseline="top";ctx.fillStyle="#2ABFDE";
+      for(let i=0;i<gr;i++)ctx.fillText(gl[(i+Math.floor(now*3))%gl.length],st+i*24,surface(LEFT+(RIGHT-LEFT)*i/(gr-1))-8);
+      ctx.strokeStyle="#469CFF";ctx.lineWidth=1;for(const b of state.bubbles){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.stroke();}
+      state.plants.forEach((pl,i)=>{const ln=pl.kind==="kelp"?Math.sin(now*1.8+(i+1)*1.3)*4+state.flowX*3-2:Math.sin(now*1.35+(i+1)*1.4)*2.5+state.flowX*4;for(const[col,...cs]of PLANTS_DATA[pl.kind]){ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();for(let k=0;k<cs.length;k+=2){const t=cs[k+1]/32;k?ctx.lineTo(pl.x+cs[k]+ln*t*t,BOTTOM-2-pl.height*t):ctx.moveTo(pl.x+cs[k]+ln*t*t,BOTTOM-2-pl.height*t);}ctx.stroke();}});
+      ctx.strokeStyle="#F28A78";ctx.lineWidth=1;
+      for(let i=1;i<=cfg.crabs;i++){const ph=now*0.68+2.5*i,cx=Math.floor(160+Math.sin(ph*0.29+i)*120),cy=BOTTOM-5,sd=Math.round(Math.sin(ph*5)*2);const ln=(a,b,c,d)=>{ctx.beginPath();ctx.moveTo(cx+a,cy+b);ctx.lineTo(cx+c,cy+d);ctx.stroke();};ctx.beginPath();[[-7,-4],[-5,-7],[5,-7],[7,-4],[4,0],[-4,0],[-7,-4]].forEach(([a,b],k)=>k?ctx.lineTo(cx+a,cy+b):ctx.moveTo(cx+a,cy+b));ctx.stroke();for(const d of[-1,1]){ln(d*3,-7,d*4,-10);ln(d*6,-5,d*11,-9);ln(d*11,-9,d*13,-12);ln(d*11,-9,d*10,-12);for(let j=1;j<=3;j++){const kn=d*(7+j*2);ln(d*5,-4+j,kn,-3+j);ln(kn,-3+j,kn+d*2+sd,1+j);}}}
+      for(const f of state.fish){drawLineFish(f,f.x,f.y,now);if(f.spark>now){ctx.fillStyle="#FFECA2";ctx.fillText("*",f.sparkX-4,f.sparkY-10);}}
+      if(state.rod.phase==="lift"&&state.rod.fish)drawLineFish(state.rod.fish,state.rod.airX,state.rod.airY,now,state.rod.scale);
+      ctx.strokeStyle="#FFDC40";ctx.lineWidth=2;for(const p of state.food){ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.stroke();}
+      if(cfg.fishing)drawRod(now);
+    }
+    document.getElementById("biteBanner").classList.toggle("hidden",!(cfg.fishing&&state.rod.phase==="hooked"));
+  }
+
+  const el=id=>document.getElementById(id);
+  function syncUI(){
+    el("btnStyle1").classList.toggle("active",cfg.style===1);el("btnStyle2").classList.toggle("active",cfg.style===2);
+    el("btnWatch").classList.toggle("active",cfg.fishing===0);el("btnFish").classList.toggle("active",cfg.fishing===1);
+    el("panelLine").classList.toggle("hidden",cfg.style!==1);el("panelReef").classList.toggle("hidden",cfg.style!==2);
+    el("btnFeed").disabled=cfg.fishing===1;el("btnRod").disabled=cfg.fishing===0;
+    const g=el("lineSpeciesGrid");g.innerHTML="";
+    const sn=cfg.blue_dart+cfg.pink_tetra+cfg.minnow+cfg.tetra,bn=cfg.plume+cfg.x_tail+cfg.large+cfg.jelly;
+    el("lineCounts").textContent=`小鱼 ${sn}/10 · 大鱼 ${bn}/10`;
+    for(const[id,sp]of Object.entries(LINE_SPECIES)){const cap=sp.group==="small"?sn:bn,d=document.createElement("div");d.className="mini";d.innerHTML=`<strong>${sp.label}</strong><div class="step"><button data-k="${id}" data-d="-1" ${cfg[id]<=0?"disabled":""}>−</button><span class="mono">${cfg[id]}</span><button data-k="${id}" data-d="1" ${cap>=10?"disabled":""}>+</button></div>`;g.append(d);}
+    const pg=el("plantGrid");pg.innerHTML="";const pt=cfg.kelp+cfg.pennywort+cfg.feather;
+    for(const[id,nm]of[["kelp","枝叶草"],["pennywort","铜钱草"],["feather","羽叶草"]]){const d=document.createElement("div");d.className="mini";d.innerHTML=`<span>${nm}</span><div class="step"><button data-k="${id}" data-d="-1" ${cfg[id]<=0?"disabled":""}>−</button><span class="mono">${cfg[id]}</span><button data-k="${id}" data-d="1" ${pt>=6?"disabled":""}>+</button></div>`;pg.append(d);}
+    const rg=el("reefSlotsGrid");rg.innerHTML="";const cts=REEF_PRESETS[cfg.reef_density-1];el("reefTotal").textContent=`共 ${cts.reduce((a,b)=>a+b,0)} 条`;
+    cts.forEach((cnt,i)=>{const b=document.createElement("button");b.type="button";b.className="btn";b.style.textAlign="left";b.innerHTML=`<div>${REEF_SLOT_LABELS[i]}</div><div class="muted">${REEF_NAMES[i===0?0:cfg.reef_slots[i]]} · ${cnt}</div>`;if(i>0)b.onclick=()=>{cfg.reef_slots[i]=(cfg.reef_slots[i]+1)%REEF_SPECIES.length;rebuildStock();syncUI();};rg.append(b);});
+  }
+  document.body.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;cfg[b.dataset.k]=Math.max(0,cfg[b.dataset.k]+Number(b.dataset.d));rebuildStock();syncUI();});
+  for(let i=0;i<=12;i++)el("selBubbles").add(new Option(i,i,i===6,i===6));
+  for(let i=0;i<=2;i++)el("selCrabs").add(new Option(i,i,i===1,i===1));
+  el("selBubbles").onchange=e=>cfg.bubbles=+e.target.value;el("selCrabs").onchange=e=>cfg.crabs=+e.target.value;
+  el("selPortion").onchange=e=>cfg.portion=+e.target.value;el("selHunger").onchange=e=>cfg.hunger=+e.target.value;el("selDiff").onchange=e=>cfg.difficulty=+e.target.value;
+  el("selReefBg").onchange=e=>cfg.reef_bg=+e.target.value;el("selReefDensity").onchange=e=>{cfg.reef_density=+e.target.value;rebuildStock();syncUI();};
+  el("selReefAir").onchange=e=>cfg.reef_air=+e.target.value;el("selReefLight").onchange=e=>cfg.reef_light=+e.target.value;
+  el("btnStyle1").onclick=()=>{cfg.style=1;rebuildStock();syncUI();};el("btnStyle2").onclick=()=>{cfg.style=2;rebuildStock();syncUI();};
+  el("btnWatch").onclick=()=>{cfg.fishing=0;state.rod.phase="idle";syncUI();};el("btnFish").onclick=()=>{cfg.fishing=1;state.food=[];syncUI();};
+  el("btnFeed").onclick=feed;el("btnShake").onclick=shake;el("btnRod").onclick=pressRod;canvas.onclick=()=>cfg.fishing?pressRod():feed();
+  el("pitchRange").oninput=e=>{state.pitch=+e.target.value;el("pitchVal").textContent=state.pitch+"°";};
+  el("rollRange").oninput=e=>{state.roll=+e.target.value;el("rollVal").textContent=state.roll+"°";};
+  el("btnLevel").onclick=()=>{state.pitch=0;state.roll=0;el("pitchRange").value=0;el("rollRange").value=0;el("pitchVal").textContent="0°";el("rollVal").textContent="0°";};
+  window.addEventListener("keydown",e=>{if(e.code==="Space"&&!e.target.closest("select,input")){e.preventDefault();cfg.fishing?pressRod():feed();}});
+  rebuildStock();syncUI();
+  let last=performance.now(),fps=30,hudT=0;
+  function loop(now){const dt=Math.min((now-last)/1000,0.1);last=now;fps=fps*0.92+(1/Math.max(dt,0.001))*0.08;step(dt);render();hudT+=dt;if(hudT>0.25){hudT=0;el("telemetry").textContent=`缸内 ${state.food.length} 粒 · 已吃 ${state.eaten} 粒 · ${cfg.fishing?`钓鱼 钓获 ${state.rod.count} 条 (${state.rod.phase})`:`观赏 鱼 ${state.fish.length} 条`} · ${fps.toFixed(0)} FPS`;}requestAnimationFrame(loop);}
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

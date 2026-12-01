@@ -9,7 +9,8 @@ DATA_ROOT/
   art/ascii/      ASCII sprite sources
   art/pixel/      .aseprite / .png sheets + atlas json
   art/voxel/      .vox models
-  output/atlases/ packed atlases built from art/
+  output/atlases/   packed atlases built from art/
+  output/holocubic/ built HoloCubic SD-card packages (generated .bin/.bmp/.png)
 ```
 
-See `docs/rendering-plan.md` for how render backends load art.
+See `docs/rendering-plan.md` for how render backends load art, and `holocubic/tools/build_package.py` for building the deployable HoloCubic package.

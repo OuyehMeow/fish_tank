@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赛博鱼缸</title>
+<style>
+  :root { color-scheme: dark; background: #000; color: #e4fff9; font: 14px/1.55 system-ui, sans-serif }
+  body { max-width: 480px; margin: auto; padding: 18px }
+  header { display: flex; align-items: center; gap: 12px }
+  header div { flex: 1 }
+  img { width: 54px; height: 54px; border: 1px solid #284943; border-radius: 8px }
+  h1 { font-size: 17px; line-height: 1.2; margin: 0 }
+  header p { color: #9ac6bc; margin: 4px 0 0 }
+  button { background: #000; color: #a5e9dc; border: 1px solid #40655f; border-radius: 4px; padding: 5px 8px; cursor: pointer }
+  button:focus-visible { outline: 2px solid #45f4de; outline-offset: 2px }
+  ul { padding-left: 20px; margin: 15px 0 }
+  li + li { margin-top: 5px }
+  footer { color: #9ab0aa; font-size: 12px }
+  a { color: inherit }
+</style>
+<header>
+  <img alt="赛博鱼缸图标" width="54" height="54" src="data:image/png;base64,{{ICON_BASE64}}">
+  <div>
+    <h1>赛博鱼缸</h1>
+    <p data-zh="线条鱼缸与写实水族箱" data-en="Neon fish and a planted tropical aquarium">线条鱼缸与写实水族箱</p>
+  </div>
+  <button type="button" aria-label="切换至英文">EN</button>
+</header>
+<ul>
+  <li data-zh="线条鱼缸水位为 75%，静置超过 20 秒后水面逐渐回正。倾斜或摇晃设备，水面、鱼群和鱼粮随之运动。" data-en="The line-art tank is 75% full. After 20 seconds at rest the water slowly levels. Tilt or shake it to move the water, fish and food.">线条鱼缸水位为 75%，静置超过 20 秒后水面逐渐回正。倾斜或摇晃设备，水面、鱼群和鱼粮随之运动。</li>
+  <li data-zh="定时、摇晃、拍手/轻敲或网页手动都能投喂。每次在 0.6 秒内按所选档位落完 3–8 粒，每粒落点在同一段 50 像素宽的水面内随机选取，鱼会逐粒进食。" data-en="Feed on a timer, by shaking, clapping, tapping or from the WebUI. Each serving drops 3–8 pellets within 0.6 seconds at independent random positions across a 50-pixel patch.">定时、摇晃、拍手/轻敲或网页手动都能投喂。每次在 0.6 秒内按所选档位落完 3–8 粒，每粒落点在同一段 50 像素宽的水面内随机选取，鱼会逐粒进食。</li>
+  <li data-zh="线条模式的大鱼和小鱼各最多 10 条，可在控制页调整鱼种、数量、水草、气泡、螃蟹、出粮量和饥饿程度。水母的伞盖呈橙黄、触须渐变为蓝白。枝叶草、铜钱草与羽叶草可混种，共 0–6 丛，鱼嘴和草尖都会冒泡。" data-en="Stock up to 10 large and 10 small line fish. Adjust stock, plants, bubbles, crabs and feeding on the control page. Add a jellyfish with an amber bell and ice-blue tentacles, and mix up to six clumps of kelp, pennywort or feather plants.">线条模式的大鱼和小鱼各最多 10 条，可在控制页调整鱼种、数量、水草、气泡、螃蟹、出粮量和饥饿程度。水母的伞盖呈橙黄、触须渐变为蓝白。枝叶草、铜钱草与羽叶草可混种，共 0–6 丛，鱼嘴和草尖都会冒泡。</li>
+  <li data-zh="写实模式目标为 30 FPS，可选六种缸景、六组鱼群（每群 0–4 条）、气石与水波光影，也可导入自定义背景和透明鱼图。" data-en="The realistic mode targets 30 FPS with six aquascapes, six fish groups of up to four each, air stones, light ripples and custom image uploads.">写实模式目标为 30 FPS，可选六种缸景、六组鱼群（每群 0–4 条）、气石与水波光影，也可导入自定义背景和透明鱼图。</li>
+  <li data-zh="设备沿 Y 方向后倾超过 35°，保持超过 2.5 秒即可切换钓鱼与观赏，也可在控制页切换，短按设备 Home 或手柄 A 抛竿、收竿。钓鱼时暂停投喂。摇晃会带动鱼线与鱼饵，咬饵时鱼线下顿并散出粮屑，钓获飞入计数后 15 秒会有新鱼从缸边游入。长按设备 Home 或按手柄 Select / Home 退出应用。" data-en="Tilt backward past 35 degrees for more than 2.5 seconds (or use the control page) to switch between fishing and viewing. Tap Home or gamepad A to cast and reel. Feeding pauses while fishing; catches fly to the counter and respawn 15 seconds later. Hold Home or press Select / Home to exit.">设备沿 Y 方向后倾超过 35°，保持超过 2.5 秒即可切换钓鱼与观赏，也可在控制页切换，短按设备 Home 或手柄 A 抛竿、收竿。钓鱼时暂停投喂。摇晃会带动鱼线与鱼饵，咬饵时鱼线下顿并散出粮屑，钓获飞入计数后 15 秒会有新鱼从缸边游入。长按设备 Home 或按手柄 Select / Home 退出应用。</li>
+</ul>
+<footer>
+  <p data-zh="版本 1.0.0 · 作者 OuyehMeow · {{PACKAGE_SIZE}}" data-en="Version 1.0.0 · by OuyehMeow · {{PACKAGE_SIZE}}">版本 1.0.0 · 作者 OuyehMeow · {{PACKAGE_SIZE}}</p>
+  <p><span data-zh="开源协议 GPL-3.0 · 参考项目" data-en="GPL-3.0 · Inspired by">开源协议 GPL-3.0 · 参考项目</span>
+  <a href="https://github.com/clocteck/holocubic-apps/tree/main/CyberAquarium">CyberAquarium</a> ·
+  <a href="https://github.com/POWER-PILL/ASCII-Aquarium">ASCII Aquarium CYD</a> ·
+  <a href="https://github.com/cmatsuoka/asciiquarium">Asciiquarium</a> ·
+  <a href="https://github.com/orange-sy/holocubic-s3-flash">HoloCubic-S3 Aquarium</a> ·
+  <a href="https://github.com/mochimochi-man/Aquarium_Espresso">Aquarium Espresso (MIT)</a></p>
+</footer>
+<script>
+  const button = document.querySelector("button");
+  button.addEventListener("click", () => {
+    const english = document.documentElement.lang !== "en";
+    document.documentElement.lang = english ? "en" : "zh-CN";
+    document.title = english ? "Cyber Fish Tank" : "赛博鱼缸";
+    document.querySelector("h1").textContent = document.title;
+    document.querySelector("img").alt = english ? "Cyber Fish Tank icon" : "赛博鱼缸图标";
+    document.querySelectorAll("[data-en]").forEach(node => {
+      node.textContent = english ? node.dataset.en : node.dataset.zh;
+    });
+    button.textContent = english ? "中文" : "EN";
+    button.setAttribute("aria-label", english ? "Switch to Chinese" : "切换至英文");
+  });
+</script>

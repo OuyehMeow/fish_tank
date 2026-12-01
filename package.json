@@ -4,7 +4,9 @@
   "private": true,
   "description": "Desktop idle fish tank on 5 displays - software mock-up",
   "scripts": {
-    "test": "node test/sim.test.js"
+    "test": "node test/sim.test.js",
+    "build:holocubic": "python3 holocubic/tools/build_package.py",
+    "verify:holocubic": "python3 holocubic/tools/verify_package.py"
   },
   "license": "UNLICENSED"
 }
