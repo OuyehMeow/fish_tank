@@ -53,11 +53,13 @@ lua5.3 holocubic/tests/test_web.lua
 lua5.3 holocubic/tests/test_main_smoke.lua
 ```
 
-Copy the built `output/holocubic/fish_tank/` folder to `/sd/apps/fish_tank/` on the HoloCubic SD card and rescan apps in Launcher.
+Copy the built `output/holocubic/fish_tank/` folder to `/sd/apps/fish_tank/` on the HoloCubic SD card and rescan apps in Launcher. See [docs/HARDWARE_INSTALL.md](docs/HARDWARE_INSTALL.md) for the complete hardware BOM, assembly notes, SD/Wi-Fi LAN deployment steps, and on-device checklist.
 
 ## Code layout
 
+- `docs/HARDWARE_INSTALL.md`: Hardware BOM (off-the-shelf HoloCubic & DIY ESP32-S3 reference), assembly, SD/LAN deployment, and on-device verification checklist.
 - `holocubic/package/`: HoloCubic Lua 5.3 app source (`app.info`, `main.lua`, `aquarium.lua`, `espresso.lua`, `plants.lua`, `fishing.lua`, `fishing_input.lua`, `microphone.lua`, `web.lua`, `control.html`, `espresso-ui.js`, `info.html`).
+- `holocubic/preview/index.html`: Zero-dependency offline 320×240 browser simulator.
 - `holocubic/tools/`: `build_package.py` (procedural LVGL v8 fonts, jellyfish BMPs, Style 2 Espresso RGB565 BMPs/previews, `main.png`, `info.html` assembly) and `verify_package.py`.
 - `holocubic/tests/`: Lua 5.3 unit and dual-style end-to-end runtime smoke tests.
 - `src/sim.js`: v0.1 5-view browser mock-up simulation core (no DOM).
